@@ -1,4 +1,3 @@
-# OpenGL.OS
 # 🖥️ OpenGL OS (Linux + Wayland)
 
 Минималистичная, быстрая операционная система на базе ядра **Linux** с аппаратно-ускоренным графическим стеком **OpenGL / Wayland** (без systemd, X11 и лишних фоновых служб).
@@ -19,11 +18,32 @@
 1. **Ядро**: Linux Kernel с модулями `virtio_gpu`, `virtio_net`, `evdev`, `snd_hda_intel`.
 2. **User-space и инициализация**: `BusyBox`, `udevd`, `seatd`, `dbus`.
 3. **Графика и звук**: `Mesa 3D`, `wlroots`, `labwc`, `PipeWire` + `WirePlumber`.
-4. **Прототип чистого OpenGL (`src/init.c`)**: минимальный `PID 1` на C, отрисовывающий 3D-сцену на шейдерах напрямую через `GBM + EGL + GLES2` без оконного менеджера.
 
 ---
 
-## 🚀 Сборка и запуск (Arch Linux)
+## 🚀 Быстрый запуск готового образа (из Releases)
+Если не хотите собирать образ с нуля, скачайте архив из раздела **Releases** справа, распакуйте и запустите в QEMU:
+
+```bash
+tar -I zstd -xf OpenGL-OS-v0.1.0-alpha.tar.zst
+
+qemu-system-x86_64 \
+  -kernel vmlinuz \
+  -drive file=disk.img,format=raw,if=virtio,snapshot=on \
+  -append "root=/dev/vda rw init=/init" \
+  -m 4G \
+  -smp 4 \
+  -enable-kvm \
+  -device virtio-vga-gl \
+  -display gtk,gl=on \
+  -device intel-hda -device hda-duplex \
+  -nic user,model=virtio-net-pci \
+  -usb -device usb-tablet
+```
+
+---
+
+## 🛠️ Ручная сборка из исходников (Arch Linux)
 
 ### 1. Установка зависимостей на хост-системе
 ```bash
@@ -41,11 +61,11 @@ chmod +x build.sh
 ./build.sh
 ```
 
-### 3. Запуск в QEMU (Live-режим)
+### 3. Запуск собранного образа в QEMU
 ```bash
 qemu-system-x86_64 \
-  -kernel vmlinuz \
-  -drive file=disk.img,format=raw,if=virtio,snapshot=on \
+  -kernel build_out/vmlinuz \
+  -drive file=build_out/disk.img,format=raw,if=virtio,snapshot=on \
   -append "root=/dev/vda rw init=/init" \
   -m 4G \
   -smp 4 \
@@ -60,7 +80,7 @@ qemu-system-x86_64 \
 ---
 
 ## ⌨️ Горячие клавиши и управление
-* **`❖ Пуск`** (или правый клик по рабочему столе) — меню запуска приложений.
+* **`❖ Пуск`** (или правый клик по рабочему столу) — меню запуска приложений.
 * **`🖥 Экран`** — изменение разрешения монитора без перезагрузки.
 * **`Alt + Shift`** — переключение раскладки клавиатуры (`EN / RU`).
 * **`Alt + Tab`** — переключение между открытыми окнами.
@@ -69,4 +89,4 @@ qemu-system-x86_64 \
 ---
 
 ## 📜 Лицензия
-Исходные скрипты сборки и код прототипа распространяются под лицензией **MIT**. Системные компоненты (ядро Linux, Mesa, Wayland, Chromium и др.) принадлежат их авторам и распространяются под соответствующими открытыми лицензиями (GPL, MIT, BSD).
+Исходные скрипты сборки распространяются под лицензией **MIT**. Системные компоненты (ядро Linux, Mesa, Wayland, Chromium и др.) принадлежат их авторам и распространяются под соответствующими открытыми лицензиями (GPL, MIT, BSD).
